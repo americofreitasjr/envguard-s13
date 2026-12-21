@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EnvGuard S13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>EnvGuard S13</title>
+<style>
+body { font:16px/1.5 -apple-system, system-ui, sans-serif; margin:0; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); color:#101828; background:#fff; }
+h1 { font-size:20px; margin:0 0 4px; } .muted { color:#667085; font-size:14px; }
+.box { border:1px solid #D0D5DD; border-radius:12px; padding:16px; margin:16px 0; }
+button { font:600 16px system-ui; width:100%; padding:14px; border-radius:10px; border:0; background:#0F766E; color:#fff; margin-top:8px; }
+button.sec { background:#F2F4F7; color:#101828; }
+input { font:20px ui-monospace, monospace; width:100%; box-sizing:border-box; padding:12px; border:1px solid #D0D5DD; border-radius:10px; text-transform:uppercase; letter-spacing:4px; text-align:center; }
+#log { font:12px ui-monospace, monospace; white-space:pre-wrap; color:#475467; }
+.k { font-size:12px; color:#667085; } .v { font-weight:600; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<h1>EnvGuard · protótipo S13</h1>
+<p class="muted">Teste de aprovação pelo celular. Só dados fictícios.</p>
+<div id="instalar" class="box" hidden><b>Adicione à Tela de Início.</b> No Safari: Compartilhar → Adicionar à Tela de Início. Depois abra pelo ícone.</div>
+<div id="pedido" class="box" hidden>
+  <div class="k">PEDIDO</div><div class="v" id="p-o"></div>
+  <div class="k">COMPUTADOR</div><div class="v" id="p-h"></div>
+  <div class="k">CÓDIGO DE CONFERÊNCIA (igual ao do terminal)</div><div class="v" id="p-k" style="font-family:ui-monospace,monospace"></div>
+  <button id="aprovar">Aprovar com Face ID</button>
+  <button id="negar" class="sec">Ignorar</button>
+</div>
+<div id="parear" class="box">
+  <b>Parear com o computador</b>
+  <p class="muted">Rode <code>s13phone parear</code> no computador e digite o código que ele mostrar.</p>
+  <input id="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" inputmode="text">
+  <button id="btn-parear">Parear</button>
+</div>
+<div id="log"></div>
+<script src="app.js"></script>
+</body>
+</html>

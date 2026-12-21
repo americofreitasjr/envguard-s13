@@ -1,0 +1,2 @@
+{ "name": "EnvGuard S13", "short_name": "EnvGuard S13", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#ffffff", "theme_color": "#0F766E", "icons": [{ "src": "icon-180.png", "sizes": "512x512", "type": "image/png" }] }
