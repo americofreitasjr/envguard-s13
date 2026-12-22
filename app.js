@@ -1,4 +1,4 @@
-const VAPID = "BNU636D70zHZwxmdDw4Dvh7vYf7Jqk45STpM2vgmLrBdqK3vklhe54AjTWDtbcvkGTgFT208K9rEIjz5NlUETkw";
+const VAPID = "BAitUm-8pgBFSQrIpjcN0D_FVt2tS826CtBKHupnbveUrWNKxQtSVa34OxVJJgMQ7_FMQpC3oKM6TCEN0TY9wbs";
 const RP = "americofreitasjr.github.io";
 const NTFY = "https://ntfy.sh/";
 const log = (...a) => { document.getElementById('log').textContent += a.join(' ') + '\n'; };
