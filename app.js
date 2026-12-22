@@ -1,9 +1,11 @@
 const VAPID = "BAitUm-8pgBFSQrIpjcN0D_FVt2tS826CtBKHupnbveUrWNKxQtSVa34OxVJJgMQ7_FMQpC3oKM6TCEN0TY9wbs";
 const RP = "americofreitasjr.github.io";
-const NTFY = "https://ntfy.sh/";
-// O ntfy.sh recusa POST vindo de página web (403 com qualquer Origin). Um GET
-// no-cors não leva Origin: publica pela URL /publish?message=…
-const send = (topic, body) => fetch(NTFY + topic + '/publish?message=' + encodeURIComponent(body), { mode: 'no-cors', referrerPolicy: 'no-referrer', cache: 'no-store' });
+// Retransmissor próprio (worker da Cloudflare): só aceita esta página.
+const RELAY = "https://envguard-s13-relay.envguard.workers.dev/t/";
+const send = async (topic, body) => {
+  const r = await fetch(RELAY + topic, { method: 'POST', body });
+  if (!r.ok) throw new Error('retransmissor: ' + r.status);
+};
 const log = (...a) => { document.getElementById('log').textContent += a.join(' ') + '\n'; };
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));

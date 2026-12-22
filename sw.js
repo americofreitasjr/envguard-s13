@@ -1,4 +1,4 @@
-// v5 (21/12/2026)
+// v6: retransmissor próprio (21/12/2026)
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
