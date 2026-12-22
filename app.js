@@ -22,6 +22,8 @@ document.getElementById('btn-parear').onclick = async () => {
     log('permissão de aviso:', perm);
     if (perm !== 'granted') return;
     const r = reg || await navigator.serviceWorker.ready;
+    const old = await r.pushManager.getSubscription();
+    if (old) { await old.unsubscribe(); log('inscrição antiga removida'); }
     const sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(VAPID) });
     log('inscrição de aviso ok');
     const ch = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('envguard-s13-parear:' + code));
