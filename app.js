@@ -14,6 +14,7 @@ if (!standalone) document.getElementById('instalar').hidden = false;
 log('modo:', standalone ? 'app da Tela de Início' : 'navegador', '· passkey:', !!window.PublicKeyCredential, '· push:', 'PushManager' in window);
 
 let reg;
+navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.p) location.href = e.data.p; });
 navigator.serviceWorker.register('sw.js').then(r => { reg = r; log('service worker ok'); }).catch(e => log('service worker falhou:', e));
 
 document.getElementById('btn-parear').onclick = async () => {

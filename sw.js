@@ -1,4 +1,4 @@
-// v6: retransmissor próprio (21/12/2026)
+// v7: pedido para a janela aberta (21/12/2026)
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
@@ -10,5 +10,11 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const p = btoa(unescape(encodeURIComponent(JSON.stringify(e.notification.data || {}))));
-  e.waitUntil(self.clients.openWindow('./?p=' + encodeURIComponent(p)));
+  const url = './?p=' + encodeURIComponent(p);
+  // Com o app já aberto, o iPhone só traz a janela para a frente: o pedido
+  // vai por mensagem para a janela aberta, que recarrega com ele.
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    if (list.length) { list[0].postMessage({ p: url }); return list[0].focus(); }
+    return self.clients.openWindow(url);
+  }));
 });
