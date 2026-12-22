@@ -1,4 +1,4 @@
-// v2: chaves novas (21/12/2026)
+// v3: publica por GET no-cors (21/12/2026)
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {

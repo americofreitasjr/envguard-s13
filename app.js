@@ -1,6 +1,9 @@
 const VAPID = "BAitUm-8pgBFSQrIpjcN0D_FVt2tS826CtBKHupnbveUrWNKxQtSVa34OxVJJgMQ7_FMQpC3oKM6TCEN0TY9wbs";
 const RP = "americofreitasjr.github.io";
 const NTFY = "https://ntfy.sh/";
+// O ntfy.sh recusa POST vindo de página web (403 com qualquer Origin). Um GET
+// no-cors não leva Origin: publica pela URL /publish?message=…
+const send = (topic, body) => fetch(NTFY + topic + '/publish?message=' + encodeURIComponent(body), { mode: 'no-cors', referrerPolicy: 'no-referrer', cache: 'no-store' });
 const log = (...a) => { document.getElementById('log').textContent += a.join(' ') + '\n'; };
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -33,8 +36,8 @@ document.getElementById('btn-parear').onclick = async () => {
     const body = JSON.stringify({ sub: sub.toJSON(), reg: { id: cred.id, rawId: b64u(cred.rawId), type: cred.type,
       response: { clientDataJSON: b64u(cred.response.clientDataJSON), attestationObject: b64u(cred.response.attestationObject) } } });
     log('tamanho do pareamento:', body.length, 'bytes');
-    const res = await fetch(NTFY + 'envguard-s13-' + code.toLowerCase(), { method: 'POST', body });
-    log('pareamento enviado:', res.status);
+    await send('envguard-s13-' + code.toLowerCase(), body);
+    log('pareamento enviado');
   } catch (e) { log('erro:', e.name, e.message); }
 };
 
@@ -56,8 +59,8 @@ if (p) {
         const body = JSON.stringify({ id: a.id, rawId: b64u(a.rawId), type: a.type, response: {
           clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData),
           signature: b64u(a.response.signature), userHandle: a.response.userHandle ? b64u(a.response.userHandle) : null } });
-        const res = await fetch(NTFY + req.r, { method: 'POST', body });
-        log('assinatura enviada:', res.status);
+        await send(req.r, body);
+        log('assinatura enviada');
         document.getElementById('pedido').hidden = true;
       } catch (e) { log('erro:', e.name, e.message); }
     };
