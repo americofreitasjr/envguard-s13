@@ -1,11 +1,11 @@
-// v7: pedido para a janela aberta (21/12/2026)
+// v8: pedido guardado no Cache Storage (21/12/2026)
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data.json(); } catch (_) {}
-  e.waitUntil(self.registration.showNotification('EnvGuard: aprovar pedido?', {
-    body: (d.o || 'pedido') + ' · ' + (d.h || '') + ' · ' + (d.k || ''), tag: d.id || 'eg', data: d }));
+  e.waitUntil(caches.open('s13').then(c => c.put('pendente', new Response(JSON.stringify(d)))).then(() => self.registration.showNotification('EnvGuard: aprovar pedido?', {
+    body: (d.o || 'pedido') + ' · ' + (d.h || '') + ' · ' + (d.k || ''), tag: d.id || 'eg', data: d })));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

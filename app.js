@@ -46,28 +46,39 @@ document.getElementById('btn-parear').onclick = async () => {
   } catch (e) { log('erro:', e.name, e.message); }
 };
 
-// The request comes in the URL (?p=…) when the notification is tapped.
-const p = new URLSearchParams(location.search).get('p');
-if (p) {
-  try {
-    const req = JSON.parse(decodeURIComponent(escape(atob(p))));
-    document.getElementById('pedido').hidden = false;
-    document.getElementById('p-o').textContent = req.o;
-    document.getElementById('p-h').textContent = req.h;
-    document.getElementById('p-k').textContent = req.k;
-    document.getElementById('negar').onclick = () => { document.getElementById('pedido').hidden = true; log('ignorado: nada foi enviado'); };
-    document.getElementById('aprovar').onclick = async () => {
-      try {
-        const id = localStorage.getItem('cred');
-        const a = await navigator.credentials.get({ publicKey: { challenge: unb64u(req.c), rpId: RP, userVerification: 'required', timeout: 120000,
-          allowCredentials: id ? [{ type: 'public-key', id: unb64u(id) }] : [] } });
-        const body = JSON.stringify({ id: a.id, rawId: b64u(a.rawId), type: a.type, response: {
-          clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData),
-          signature: b64u(a.response.signature), userHandle: a.response.userHandle ? b64u(a.response.userHandle) : null } });
-        await send(req.r, body);
-        log('assinatura enviada');
-        document.getElementById('pedido').hidden = true;
-      } catch (e) { log('erro:', e.name, e.message); }
-    };
-  } catch (e) { log('pedido ilegível:', e.message); }
+// O pedido chega de dois jeitos: na URL (?p=…) ou, como o iPhone abre o app
+// pelo start_url e ignora a URL do aviso, guardado pelo service worker no
+// Cache Storage ("pendente"), lido ao abrir e ao voltar para o app.
+function show(req) {
+  document.getElementById('pedido').hidden = false;
+  document.getElementById('p-o').textContent = req.o;
+  document.getElementById('p-h').textContent = req.h;
+  document.getElementById('p-k').textContent = req.k;
+  log('pedido recebido:', req.k);
+  const done = () => caches.open('s13').then(c => c.delete('pendente'));
+  document.getElementById('negar').onclick = () => { document.getElementById('pedido').hidden = true; done(); log('ignorado: nada foi enviado'); };
+  document.getElementById('aprovar').onclick = async () => {
+    try {
+      const id = localStorage.getItem('cred');
+      const a = await navigator.credentials.get({ publicKey: { challenge: unb64u(req.c), rpId: RP, userVerification: 'required', timeout: 120000,
+        allowCredentials: id ? [{ type: 'public-key', id: unb64u(id) }] : [] } });
+      const body = JSON.stringify({ id: a.id, rawId: b64u(a.rawId), type: a.type, response: {
+        clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData),
+        signature: b64u(a.response.signature), userHandle: a.response.userHandle ? b64u(a.response.userHandle) : null } });
+      await send(req.r, body);
+      log('assinatura enviada');
+      document.getElementById('pedido').hidden = true;
+      done();
+    } catch (e) { log('erro:', e.name, e.message); }
+  };
 }
+async function pending() {
+  try {
+    const r = await (await caches.open('s13')).match('pendente');
+    if (r) show(await r.json());
+  } catch (e) { log('pendente ilegível:', e.message); }
+}
+const p = new URLSearchParams(location.search).get('p');
+if (p) { try { show(JSON.parse(decodeURIComponent(escape(atob(p))))); } catch (e) { log('pedido ilegível:', e.message); } }
+else pending();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pending(); });
